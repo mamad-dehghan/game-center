@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Games</title>
+  <link rel="stylesheet" href="/shared/base.css">
+</head>
+<body>
+  <main class="dashboard">
+    <h1>Games</h1>
+    <p class="tagline">Small games in plain HTML, CSS and vanilla JS. Zero dependencies.</p>
+    <ul id="grid" class="card-grid"></ul>
+  </main>
+  <script type="module">
+    // Single source of truth for the dashboard. Set live: true once a game ships.
+    const games = [
+      { slug: '2048', name: '2048', desc: 'Slide and merge tiles to reach 2048.', live: false },
+      { slug: 'lights-out', name: 'Lights Out', desc: 'Flip every light off.', live: false },
+      { slug: 'minesweeper', name: 'Minesweeper', desc: 'Clear the field without hitting a mine.', live: false },
+      { slug: '15-puzzle', name: '15-Puzzle', desc: 'Slide the tiles into order.', live: false },
+      { slug: 'memory-match', name: 'Memory Match', desc: 'Find all the pairs.', live: false },
+      { slug: 'wordle', name: 'Wordle', desc: 'Guess the word in six tries.', live: false },
+      { slug: 'nonograms', name: 'Nonograms', desc: 'Reveal the picture from number clues.', live: false },
+      { slug: 'game-of-life', name: 'Game of Life', desc: "Conway's cellular automaton.", live: false },
+      { slug: 'snake', name: 'Snake', desc: "Eat, grow, don't crash.", live: false },
+      { slug: 'tetris', name: 'Tetris', desc: 'Stack blocks, clear lines.', live: false },
+      { slug: 'flappy-block', name: 'Flappy Block', desc: 'Flap through the gaps.', live: false },
+    ];
+
+    const grid = document.getElementById('grid');
+    for (const g of games) {
+      const card = document.createElement(g.live ? 'a' : 'div');
+      card.className = 'card' + (g.live ? '' : ' soon');
+      if (g.live) card.href = `/${g.slug}/`;
+      card.innerHTML = `<h2>${g.name}</h2><p>${g.desc}</p><span class="badge">${g.live ? 'Play ▸' : 'Soon'}</span>`;
+      const li = document.createElement('li');
+      li.append(card);
+      grid.append(li);
+    }
+  </script>
+</body>
+</html>
