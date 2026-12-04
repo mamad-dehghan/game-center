@@ -1,0 +1,97 @@
+/* Plain playable layout — polish comes after manual approval. */
+.game {
+  width: min(100% - 24px, 440px);
+  margin: 0 auto;
+  padding: 24px 0 28px;
+}
+
+.hud { display: flex; align-items: flex-start; }
+
+h1 { font-size: 1.75rem; }
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.board {
+  --gap: 7px;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  padding: 8px;
+  aspect-ratio: 1;
+  background: var(--border);
+  border-radius: 12px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board:focus,
+.board:focus-visible { outline: none; }
+
+.board--won { box-shadow: 0 0 0 1px #3d7a54, 0 0 30px hsl(145 50% 45% / 0.18); }
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.card {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  font-size: clamp(1.7rem, 8vw, 2.6rem);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card--back {
+  background: #252b35;
+  border: 1px solid #3a4351;
+  color: #5f6b7e;
+}
+
+.card--face {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+}
+
+.card--matched {
+  background: #1e2c24;
+  border: 1px solid #3d7a54;
+}
+
+.card--cursor {
+  outline: 2px dashed var(--text);
+  outline-offset: -4px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.back {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.hint--bottom { margin-top: 12px; }
