@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lights Out — Games</title>
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="hud">
+      <div>
+        <h1>Lights Out</h1>
+        <p class="hint">Click a light, or use arrows + Enter.</p>
+      </div>
+    </header>
+
+    <p id="status" class="status" role="status"></p>
+
+    <div
+      id="board"
+      class="board"
+      role="grid"
+      aria-label="Lights Out board"
+      tabindex="0"
+    ></div>
+
+    <div class="actions">
+      <button id="new-game" class="btn" type="button">New game</button>
+      <a class="back" href="/">All games</a>
+    </div>
+    <p class="hint">Flipping a light also flips its four neighbors. Turn them all off.</p>
+  </main>
+  <script type="module" src="connector.js"></script>
+</body>
+</html>
