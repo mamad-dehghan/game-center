@@ -5,33 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Memory Match — Games</title>
   <link rel="stylesheet" href="/shared/base.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="game">
     <header class="hud">
       <div>
         <h1>Memory Match</h1>
-        <p class="hint">Find all eight pairs. Mismatches flip back.</p>
+        <p class="hint">Find all eight pairs.</p>
+      </div>
+      <div class="stats">
+        <div class="stat-box">
+          <span class="stat-label">Moves</span>
+          <strong id="moves" class="stat-value">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" title="Fewest moves to clear">Best</span>
+          <strong id="best" class="stat-value">—</strong>
+        </div>
       </div>
     </header>
 
     <p id="status" class="status" role="status"></p>
 
-    <div
-      id="board"
-      class="board"
-      role="grid"
-      aria-label="Memory Match board"
-      tabindex="0"
-    ></div>
+    <div class="board-wrap">
+      <div
+        id="board"
+        class="board"
+        role="grid"
+        aria-label="Memory Match board"
+        tabindex="0"
+      ></div>
+
+      <div id="overlay" class="overlay" hidden>
+        <div class="overlay-panel" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-text">
+          <p class="overlay-kicker">Memory Match</p>
+          <h2 id="overlay-title">All matched!</h2>
+          <p id="overlay-text"></p>
+          <button id="restart-overlay" class="btn btn--primary" type="button">New game</button>
+        </div>
+      </div>
+    </div>
 
     <div class="actions">
       <button id="new-game" class="btn" type="button">New game</button>
       <a class="back" href="/">All games</a>
     </div>
-    <p class="hint hint--bottom">Tap cards to flip. Arrows move the cursor, Enter flips.</p>
+    <p class="hint hint--bottom">
+      <span class="desktop-hint">Tap cards to flip. Mismatches flip back; arrows + Enter also work.</span>
+      <span class="touch-hint">Tap cards to flip. Mismatches flip back.</span>
+    </p>
   </main>
-  <script type="module" src="connector.js"></script>
+  <script type="module" src="connector.js?v=2"></script>
 </body>
 </html>
