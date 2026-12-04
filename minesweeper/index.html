@@ -12,26 +12,54 @@
     <header class="hud">
       <div>
         <h1>Minesweeper</h1>
-        <p class="hint">Clear every safe tile without hitting a mine.</p>
+        <p class="hint">Clear every safe tile. Flag the mines.</p>
+      </div>
+      <div class="stats">
+        <div class="stat-box">
+          <span class="stat-label">Mines</span>
+          <strong id="mines" class="stat-value">10</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Time</span>
+          <strong id="time" class="stat-value">0:00</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" title="Fastest clear">Best</span>
+          <strong id="best" class="stat-value">—</strong>
+        </div>
       </div>
     </header>
 
     <p id="status" class="status" role="status"></p>
 
-    <div
-      id="board"
-      class="board"
-      role="grid"
-      aria-label="Minesweeper board"
-      tabindex="0"
-    ></div>
+    <div class="board-wrap">
+      <div
+        id="board"
+        class="board"
+        role="grid"
+        aria-label="Minesweeper board"
+        tabindex="0"
+      ></div>
+
+      <div id="overlay" class="overlay" hidden>
+        <div class="overlay-panel" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-text">
+          <p class="overlay-kicker">Minesweeper</p>
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-text"></p>
+          <button id="restart-overlay" class="btn btn--primary" type="button">New game</button>
+        </div>
+      </div>
+    </div>
 
     <div class="actions">
       <button id="new-game" class="btn" type="button">New game</button>
       <button id="mode" class="btn" type="button" aria-pressed="false">Flag mode: off</button>
       <a class="back" href="/">All games</a>
     </div>
-    <p class="hint hint--bottom">Right-click flags. Arrows + Enter reveal, F flags.</p>
+    <p class="hint hint--bottom">
+      <span class="desktop-hint">Right-click flags. Arrows + Enter reveal, F flags.</span>
+      <span class="touch-hint">Use Flag mode to mark mines.</span>
+    </p>
   </main>
   <script type="module" src="connector.js"></script>
 </body>
