@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nonograms — Games</title>
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="hud">
+      <div>
+        <h1>Nonograms</h1>
+        <p class="hint">Use the clues to reveal the picture.</p>
+      </div>
+    </header>
+
+    <p id="status" class="status" role="status"></p>
+
+    <div class="nonogram">
+      <div class="corner" aria-hidden="true"></div>
+      <div id="col-clues" class="clues col-clues" aria-label="Column clues"></div>
+      <div id="row-clues" class="clues row-clues" aria-label="Row clues"></div>
+      <div
+        id="board"
+        class="board"
+        role="grid"
+        aria-label="Nonogram board"
+        tabindex="0"
+      ></div>
+    </div>
+
+    <div class="actions">
+      <button id="new-game" class="btn" type="button">New game</button>
+      <button id="mode" class="btn" type="button" aria-pressed="false">Mark X: off</button>
+      <a class="back" href="/">All games</a>
+    </div>
+    <p class="hint hint--bottom">
+      Tap to fill. Use Mark X for crosses. Arrows + Enter/X also work.
+    </p>
+  </main>
+  <script type="module" src="connector.js"></script>
+</body>
+</html>
