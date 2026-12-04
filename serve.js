@@ -17,13 +17,21 @@ const types = {
 
 createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const url = new URL(req.url, 'http://localhost');
+    const pathname = decodeURIComponent(url.pathname);
     let file = resolve(root, '.' + pathname);
     if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403);
       return res.end('Forbidden');
     }
-    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
+    if ((await stat(file)).isDirectory()) {
+      // Relative assets only resolve correctly under a trailing slash.
+      if (!pathname.endsWith('/')) {
+        res.writeHead(301, { Location: `${pathname}/${url.search}` });
+        return res.end();
+      }
+      file = join(file, 'index.html');
+    }
     const body = await readFile(file);
     res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
     res.end(body);
