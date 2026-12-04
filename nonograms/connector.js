@@ -4,6 +4,7 @@ import {
   createEmptyBoard,
   createPuzzle,
   isSolved,
+  playerClues,
   toggleFill,
   toggleMark,
 } from './logic.js';
@@ -12,9 +13,15 @@ const boardEl = document.querySelector('#board');
 const rowCluesEl = document.querySelector('#row-clues');
 const colCluesEl = document.querySelector('#col-clues');
 const statusEl = document.querySelector('#status');
+const movesEl = document.querySelector('#moves');
+const bestEl = document.querySelector('#best');
 const modeEl = document.querySelector('#mode');
 const newGameEl = document.querySelector('#new-game');
+const overlayEl = document.querySelector('#overlay');
+const overlayTextEl = document.querySelector('#overlay-text');
+const restartOverlayEl = document.querySelector('#restart-overlay');
 
+const BEST_KEY = 'games.nonograms.best';
 const DELTAS = {
   ArrowUp: [-1, 0],
   ArrowDown: [1, 0],
@@ -25,10 +32,40 @@ const DELTAS = {
 let puzzle;
 let player;
 let moves = 0;
+let best = loadBest();
 let solved = false;
 let cursor = { r: 0, c: 0 };
 let keyboardMode = false;
 let markMode = false;
+let overlayOpen = false;
+let endTimer = null;
+
+function loadBest() {
+  try {
+    const stored = Number(localStorage.getItem(BEST_KEY));
+    return Number.isFinite(stored) && stored > 0 ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveBest(value) {
+  try {
+    localStorage.setItem(BEST_KEY, String(value));
+  } catch {
+    // Storage can be blocked; the session still works.
+  }
+}
+
+function bump(el) {
+  el.classList.remove('stat--bump');
+  void el.offsetWidth;
+  el.classList.add('stat--bump');
+}
+
+function sameClues(a, b) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
 
 function updateMode() {
   modeEl.textContent = `Mark X: ${markMode ? 'on' : 'off'}`;
@@ -37,9 +74,12 @@ function updateMode() {
 }
 
 function renderClues() {
+  const current = playerClues(player);
+
   const rowClues = puzzle.clues.rows.map((clues, r) => {
     const clue = document.createElement('div');
     clue.className = 'clue clue--row';
+    if (sameClues(clues, current.rows[r])) clue.classList.add('clue--done');
     clue.setAttribute('aria-label', `Row ${r + 1} clues: ${clues.join(', ')}`);
     for (const number of clues) {
       const span = document.createElement('span');
@@ -52,6 +92,7 @@ function renderClues() {
   const colClues = puzzle.clues.cols.map((clues, c) => {
     const clue = document.createElement('div');
     clue.className = 'clue clue--col';
+    if (sameClues(clues, current.cols[c])) clue.classList.add('clue--done');
     clue.setAttribute(
       'aria-label',
       `Column ${c + 1} clues: ${clues.join(', ')}`,
@@ -68,7 +109,7 @@ function renderClues() {
   colCluesEl.replaceChildren(...colClues);
 }
 
-function renderBoard() {
+function renderBoard(changed = null) {
   const rows = [];
 
   for (let r = 0; r < ROWS; r += 1) {
@@ -86,6 +127,9 @@ function renderBoard() {
       cell.dataset.col = String(c);
       cell.classList.add(`cell--${state}`);
       if (state === 'marked') cell.textContent = '×';
+      if (changed && changed[0] === r && changed[1] === c) {
+        cell.classList.add('cell--pop');
+      }
       if (keyboardMode && r === cursor.r && c === cursor.c) {
         cell.classList.add('cell--cursor');
       }
@@ -105,19 +149,39 @@ function renderBoard() {
     'aria-activedescendant',
     `cell-${cursor.r}-${cursor.c}`,
   );
+
+  movesEl.textContent = String(moves);
+  bestEl.textContent = best === null ? '—' : String(best);
   statusEl.classList.toggle('status--solved', solved);
-  statusEl.textContent = solved
-    ? `Solved in ${moves} ${moves === 1 ? 'move' : 'moves'}!`
-    : `Moves: ${moves}`;
+  statusEl.textContent = solved ? 'Picture complete!' : '';
 }
 
-function render() {
+function render({ changed = null } = {}) {
   renderClues();
-  renderBoard();
+  renderBoard(changed);
+}
+
+function finishGame() {
+  if (overlayOpen) return;
+
+  const improved = best === null || moves < best;
+  if (improved) {
+    best = moves;
+    saveBest(best);
+    bump(bestEl);
+  }
+
+  bestEl.textContent = best === null ? '—' : String(best);
+  overlayTextEl.textContent = `Picture revealed in ${moves} ${
+    moves === 1 ? 'move' : 'moves'
+  }.${improved ? ' New best!' : ''}`;
+  overlayEl.hidden = false;
+  overlayOpen = true;
+  restartOverlayEl.focus();
 }
 
 function apply(kind) {
-  if (solved) return;
+  if (solved || overlayOpen) return;
 
   const next =
     kind === 'mark'
@@ -128,10 +192,20 @@ function apply(kind) {
   player = next;
   moves += 1;
   solved = isSolved(player, puzzle.clues);
-  render();
+  render({ changed: [cursor.r, cursor.c] });
+
+  if (solved) {
+    if (endTimer !== null) clearTimeout(endTimer);
+    endTimer = setTimeout(() => {
+      endTimer = null;
+      finishGame();
+    }, 260);
+  }
 }
 
 function start() {
+  if (endTimer !== null) clearTimeout(endTimer);
+  endTimer = null;
   puzzle = createPuzzle();
   player = createEmptyBoard();
   moves = 0;
@@ -139,8 +213,17 @@ function start() {
   cursor = { r: 0, c: 0 };
   keyboardMode = false;
   markMode = false;
+  overlayOpen = false;
+  overlayEl.hidden = true;
   updateMode();
   render();
+}
+
+function newGame() {
+  const fromOverlay = overlayOpen;
+  start();
+  newGameEl.blur();
+  if (fromOverlay) newGameEl.focus();
 }
 
 function isControl(target) {
@@ -148,7 +231,7 @@ function isControl(target) {
 }
 
 boardEl.addEventListener('click', (event) => {
-  if (solved) return;
+  if (solved || overlayOpen) return;
   const cell = event.target.closest('.cell');
   if (!cell) return;
 
@@ -159,7 +242,7 @@ boardEl.addEventListener('click', (event) => {
 
 boardEl.addEventListener('contextmenu', (event) => {
   event.preventDefault();
-  if (solved) return;
+  if (solved || overlayOpen) return;
   const cell = event.target.closest('.cell');
   if (!cell) return;
 
@@ -173,7 +256,9 @@ window.addEventListener('keydown', (event) => {
 
   const lower = event.key.toLowerCase();
   if (lower === 'x') {
-    if (event.repeat || isControl(event.target) || solved) return;
+    if (event.repeat || isControl(event.target) || solved || overlayOpen) {
+      return;
+    }
     event.preventDefault();
     keyboardMode = true;
     apply('mark');
@@ -182,7 +267,9 @@ window.addEventListener('keydown', (event) => {
   }
 
   if (event.key === 'Enter' || event.key === ' ') {
-    if (event.repeat || isControl(event.target) || solved) return;
+    if (event.repeat || isControl(event.target) || solved || overlayOpen) {
+      return;
+    }
     event.preventDefault();
     keyboardMode = true;
     apply('fill');
@@ -191,7 +278,7 @@ window.addEventListener('keydown', (event) => {
   }
 
   const delta = DELTAS[event.key];
-  if (!delta) return;
+  if (!delta || overlayOpen) return;
   event.preventDefault();
   keyboardMode = true;
   cursor = {
@@ -208,9 +295,7 @@ modeEl.addEventListener('click', () => {
   modeEl.blur();
 });
 
-newGameEl.addEventListener('click', () => {
-  start();
-  newGameEl.blur();
-});
+newGameEl.addEventListener('click', newGame);
+restartOverlayEl.addEventListener('click', newGame);
 
 start();
