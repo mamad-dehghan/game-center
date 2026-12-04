@@ -45,14 +45,45 @@ export function canSlide(board, r, c) {
   return Math.abs(er - r) + Math.abs(ec - c) === 1;
 }
 
-export function slide(board, r, c) {
-  if (!canSlide(board, r, c)) return board;
+export function canSlideTo(board, r, c) {
+  const empty = emptyCell(board);
+  if (!empty || !inBounds(r, c) || board[r][c] === 0) return false;
+  const [er, ec] = empty;
+  return r === er || c === ec;
+}
+
+export function slideTo(board, r, c) {
+  if (!canSlideTo(board, r, c)) return board;
 
   const [er, ec] = emptyCell(board);
   const next = board.map((row) => [...row]);
-  next[er][ec] = board[r][c];
-  next[r][c] = 0;
+
+  if (r === er) {
+    const step = Math.sign(c - ec);
+    for (let cc = ec; cc !== c; cc += step) {
+      next[er][cc] = board[er][cc + step];
+    }
+    next[er][c] = 0;
+  } else {
+    const step = Math.sign(r - er);
+    for (let rr = er; rr !== r; rr += step) {
+      next[rr][ec] = board[rr + step][ec];
+    }
+    next[r][ec] = 0;
+  }
+
   return next;
+}
+
+export function slide(board, r, c) {
+  if (!canSlide(board, r, c)) return board;
+  return slideTo(board, r, c);
+}
+
+export function swipeDirection(dx, dy, min = 24) {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return null;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+  return dy > 0 ? 'down' : 'up';
 }
 
 export function moveBlank(board, direction) {

@@ -1,4 +1,13 @@
-import { SIZE, canSlide, isSolved, moveBlank, shuffle, slide } from './logic.js';
+import {
+  SIZE,
+  canSlideTo,
+  emptyCell,
+  isSolved,
+  moveBlank,
+  shuffle,
+  slideTo,
+  swipeDirection,
+} from './logic.js';
 
 const boardEl = document.querySelector('#board');
 const statusEl = document.querySelector('#status');
@@ -14,12 +23,15 @@ const KEYS = {
   a: 'left',
   d: 'right',
 };
+const SWIPE_MIN = 24;
 
 let board;
 let moves = 0;
 let solved = false;
+let dragStart = null;
 
-function render() {
+function render({ dr = 0, dc = 0, changed = [] } = {}) {
+  const changedKeys = new Set(changed.map(([r, c]) => `${r}-${c}`));
   const rows = [];
 
   for (let r = 0; r < SIZE; r += 1) {
@@ -42,10 +54,16 @@ function render() {
       } else {
         cell.classList.add('tile--number');
         cell.textContent = String(value);
-        if (!solved && canSlide(board, r, c)) {
+        if (!solved && canSlideTo(board, r, c)) {
           cell.classList.add('tile--movable');
         }
         cell.setAttribute('aria-label', `Row ${r + 1}, column ${c + 1}, tile ${value}`);
+
+        if (changedKeys.has(`${r}-${c}`)) {
+          cell.classList.add('tile--slide');
+          cell.style.setProperty('--dx', String(dc));
+          cell.style.setProperty('--dy', String(dr));
+        }
       }
 
       row.append(cell);
@@ -60,26 +78,87 @@ function render() {
   statusEl.textContent = solved ? `Solved in ${moves} moves!` : `Moves: ${moves}`;
 }
 
-function attemptSlide(r, c) {
-  if (solved || !canSlide(board, r, c)) return;
-  board = slide(board, r, c);
-  moves += 1;
+function applyMove(next) {
+  if (solved || next === board) return false;
+
+  const oldGap = emptyCell(board);
+  const newGap = emptyCell(next);
+  if (!oldGap || !newGap) return false;
+
+  const dr = Math.sign(newGap[0] - oldGap[0]);
+  const dc = Math.sign(newGap[1] - oldGap[1]);
+  const changed = [];
+  for (let r = 0; r < SIZE; r += 1) {
+    for (let c = 0; c < SIZE; c += 1) {
+      if (board[r][c] !== next[r][c] && next[r][c] !== 0) {
+        changed.push([r, c]);
+      }
+    }
+  }
+
+  const distance =
+    Math.abs(newGap[0] - oldGap[0]) + Math.abs(newGap[1] - oldGap[1]);
+  board = next;
+  moves += distance;
   solved = isSolved(board);
-  render();
+  render({ dr, dc, changed });
+  return true;
+}
+
+function moveGap(direction) {
+  if (solved) return;
+  applyMove(moveBlank(board, direction));
+}
+
+function tapTile(r, c) {
+  if (solved) return;
+  applyMove(slideTo(board, r, c));
 }
 
 function start() {
   board = shuffle();
   moves = 0;
   solved = false;
+  dragStart = null;
   render();
 }
 
-boardEl.addEventListener('click', (event) => {
+boardEl.addEventListener('pointerdown', (event) => {
   if (solved) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  event.preventDefault();
+
   const cell = event.target.closest('.tile--number');
-  if (!cell) return;
-  attemptSlide(Number(cell.dataset.row), Number(cell.dataset.col));
+  dragStart = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    cell: cell
+      ? { r: Number(cell.dataset.row), c: Number(cell.dataset.col) }
+      : null,
+  };
+});
+
+window.addEventListener('pointerup', (event) => {
+  if (!dragStart || event.pointerId !== dragStart.id) return;
+
+  const { x, y, cell } = dragStart;
+  dragStart = null;
+  const dx = event.clientX - x;
+  const dy = event.clientY - y;
+  const direction = swipeDirection(dx, dy, SWIPE_MIN);
+
+  if (direction) {
+    moveGap(direction);
+    return;
+  }
+  if (cell && boardEl.contains(event.target)) {
+    tapTile(cell.r, cell.c);
+  }
+});
+
+window.addEventListener('pointercancel', () => {
+  dragStart = null;
 });
 
 window.addEventListener('keydown', (event) => {
@@ -88,12 +167,7 @@ window.addEventListener('keydown', (event) => {
   if (!direction || solved) return;
 
   event.preventDefault();
-  const next = moveBlank(board, direction);
-  if (next === board) return;
-  board = next;
-  moves += 1;
-  solved = isSolved(board);
-  render();
+  moveGap(direction);
   boardEl.focus({ preventScroll: true });
 });
 
