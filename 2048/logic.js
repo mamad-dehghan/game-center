@@ -8,24 +8,43 @@ export function emptyBoard() {
 }
 
 // Slides one line toward index 0, merging each pair at most once.
-export function slideLine(line) {
-  const tiles = line.filter((value) => value !== 0);
+// Also records which source indices produced each output slot, for animation.
+function slideDetailed(line) {
+  const tiles = line
+    .map((value, index) => ({ value, index }))
+    .filter((tile) => tile.value !== 0);
   const merged = [];
+  const sources = [];
   let gained = 0;
 
   for (let i = 0; i < tiles.length; i += 1) {
-    if (tiles[i] === tiles[i + 1]) {
-      const value = tiles[i] * 2;
+    if (tiles[i].value === tiles[i + 1]?.value) {
+      const value = tiles[i].value * 2;
       merged.push(value);
+      sources.push([tiles[i].index, tiles[i + 1].index]);
       gained += value;
       i += 1;
     } else {
-      merged.push(tiles[i]);
+      merged.push(tiles[i].value);
+      sources.push([tiles[i].index]);
     }
   }
 
-  while (merged.length < line.length) merged.push(0);
+  while (merged.length < line.length) {
+    merged.push(0);
+    sources.push([]);
+  }
+  return { line: merged, gained, sources };
+}
+
+export function slideLine(line) {
+  const { line: merged, gained } = slideDetailed(line);
   return { line: merged, gained };
+}
+
+function mapBack(r, c, turns) {
+  for (let i = 0; i < turns; i += 1) [r, c] = [SIZE - 1 - c, r];
+  return [r, c];
 }
 
 export function rotateCW(board) {
@@ -45,9 +64,23 @@ export function move(board, direction) {
   for (let i = 0; i < turns; i += 1) working = rotateCW(working);
 
   let gained = 0;
-  working = working.map((line) => {
-    const result = slideLine(line);
+  const slides = [];
+  working = working.map((line, row) => {
+    const result = slideDetailed(line);
     gained += result.gained;
+
+    result.sources.forEach((sources, col) => {
+      if (sources.length === 0) return;
+      // For a merge, animate from the source that actually travels.
+      const source = sources.find((index) => index !== col) ?? sources[0];
+      slides.push({
+        from: mapBack(row, source, turns),
+        to: mapBack(row, col, turns),
+        value: result.line[col],
+        merged: sources.length > 1,
+      });
+    });
+
     return result.line;
   });
 
@@ -56,28 +89,34 @@ export function move(board, direction) {
   const moved = working.some((row, r) =>
     row.some((value, c) => value !== board[r][c]),
   );
-  return { board: working, moved, gained };
+  return { board: working, moved, gained, slides };
 }
 
-export function spawn(board, rng = Math.random) {
+export function spawnTile(board, rng = Math.random) {
   const cells = [];
   board.forEach((row, r) => {
     row.forEach((value, c) => {
       if (value === 0) cells.push([r, c]);
     });
   });
-  if (cells.length === 0) return board;
+  if (cells.length === 0) return { board, cell: null };
 
   const [r, c] = cells[Math.floor(rng() * cells.length)];
   const next = board.map((row) => [...row]);
   next[r][c] = rng() < 0.9 ? 2 : 4;
-  return next;
+  return { board: next, cell: [r, c] };
+}
+
+export function spawn(board, rng = Math.random) {
+  return spawnTile(board, rng).board;
 }
 
 export function applyMove(board, direction, rng = Math.random) {
   const result = move(board, direction);
   if (!result.moved) return result;
-  return { ...result, board: spawn(result.board, rng) };
+
+  const spawned = spawnTile(result.board, rng);
+  return { ...result, board: spawned.board, spawned: spawned.cell };
 }
 
 export function newBoard(rng = Math.random) {

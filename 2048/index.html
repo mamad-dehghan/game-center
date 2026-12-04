@@ -12,22 +12,43 @@
     <header class="hud">
       <div>
         <h1>2048</h1>
-        <p class="hint">Swipe or drag. Arrow keys / WASD also work.</p>
+        <p class="hint">Swipe or drag. <span class="hint-keys">Arrow keys / WASD also work.</span></p>
       </div>
-      <div class="score-box">
-        <span class="score-label">Score</span>
-        <strong id="score" class="score-value">0</strong>
+      <div class="scores">
+        <div class="score-box">
+          <span class="score-label">Score</span>
+          <strong id="score" class="score-value">0</strong>
+        </div>
+        <div class="score-box">
+          <span class="score-label">Best</span>
+          <strong id="best" class="score-value">0</strong>
+        </div>
       </div>
     </header>
 
     <p id="status" class="status" role="status"></p>
-    <div id="board" class="board" role="group" aria-label="2048 board"></div>
+
+    <div class="board-wrap">
+      <div id="board" class="board" tabindex="0" role="group" aria-label="2048 board"></div>
+
+      <div id="overlay" class="overlay" hidden>
+        <div class="overlay-panel" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-text">
+          <p class="overlay-kicker">2048</p>
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-text"></p>
+          <div class="overlay-actions">
+            <button id="keep-going" class="btn btn--primary" type="button">Keep going</button>
+            <button id="restart-overlay" class="btn" type="button">New game</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="actions">
       <button id="new-game" class="btn" type="button">New game</button>
       <a class="back" href="/">All games</a>
     </div>
-    <p class="hint">Join equal tiles to reach 2048.</p>
+    <p class="hint hint--bottom">Join equal tiles to reach 2048.</p>
   </main>
   <script type="module" src="connector.js"></script>
 </body>

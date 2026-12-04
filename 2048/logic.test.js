@@ -169,11 +169,35 @@ test('applyMove only spawns after a real move', () => {
   const noMove = applyMove(still, 'left', rng);
   assert.equal(noMove.moved, false);
   assert.equal(calls, 0);
+  assert.equal(noMove.spawned, undefined);
 
   const moved = applyMove(still, 'right', rng);
   assert.equal(moved.moved, true);
   assert.equal(calls, 2);
   assert.equal(tileCount(moved.board), 2);
+  assert.deepEqual(moved.spawned, [0, 0]);
+  assert.equal(moved.board[0][0], 2);
+});
+
+test('move reports slide metadata in board coordinates', () => {
+  const board = emptyBoard();
+  board[3][0] = 2;
+
+  const up = move(board, 'up');
+  assert.deepEqual(up.slides, [
+    { from: [3, 0], to: [0, 0], value: 2, merged: false },
+  ]);
+
+  const mergedBoard = emptyBoard();
+  mergedBoard[1][0] = 4;
+  mergedBoard[1][1] = 4;
+
+  const right = move(mergedBoard, 'right');
+  const merge = right.slides.find((slide) => slide.merged);
+  assert.equal(merge.value, 8);
+  assert.deepEqual(merge.to, [1, 3]);
+  assert.equal(merge.from[0], 1);
+  assert.equal(right.gained, 8);
 });
 
 test('canMove and hasWon detect end states', () => {
