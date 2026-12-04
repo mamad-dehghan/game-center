@@ -1,0 +1,123 @@
+/* Plain playable layout — polish comes after manual approval. */
+.game {
+  width: min(100% - 24px, 440px);
+  margin: 0 auto;
+  padding: 24px 0 28px;
+}
+
+.hud { display: flex; align-items: flex-start; justify-content: space-between; }
+
+h1 { font-size: 1.75rem; }
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.status--won { color: #8fe3a5; }
+.status--lost { color: #ff9b9b; }
+
+.board {
+  --gap: 4px;
+  display: grid;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: var(--gap);
+  padding: 6px;
+  aspect-ratio: 1;
+  background: var(--border);
+  border-radius: 12px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 5px;
+  font-size: clamp(0.75rem, 3.4vw, 1.05rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell--hidden {
+  background: #2a303b;
+  border: 1px solid #3a4351;
+}
+
+.cell--hidden:hover { background: #333b49; }
+
+.cell--open {
+  background: #181c24;
+  color: var(--muted);
+}
+
+.cell--flag {
+  background: #242a35;
+  color: #ffd27a;
+  border: 1px solid #4a3c24;
+}
+
+.cell--mine {
+  background: #5a2323;
+  color: #ffb1a8;
+}
+
+.cell--open[data-adjacent="1"] { color: #8fb7ff; }
+.cell--open[data-adjacent="2"] { color: #8fe3a5; }
+.cell--open[data-adjacent="3"] { color: #ff9b9b; }
+.cell--open[data-adjacent="4"] { color: #d9a7ff; }
+.cell--open[data-adjacent="5"] { color: #ffc38a; }
+.cell--open[data-adjacent="6"] { color: #8fe0e8; }
+.cell--open[data-adjacent="7"] { color: #e8e8e8; }
+.cell--open[data-adjacent="8"] { color: #b8bec9; }
+
+.cell--cursor {
+  outline: 2px dashed var(--text);
+  outline-offset: -3px;
+}
+
+.board--lost { background: #4a2a2a; }
+.board--won { background: #24432f; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.actions .back {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+#mode[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: transparent;
+  color: #0f1115;
+}
+
+.hint--bottom { margin-top: 12px; }
