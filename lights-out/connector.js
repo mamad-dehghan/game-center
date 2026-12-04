@@ -23,6 +23,7 @@ let moves = 0;
 let best = loadBest();
 let cursor = { r: 2, c: 2 };
 let overlayOpen = false;
+let keyboardMode = false;
 
 function loadBest() {
   try {
@@ -67,7 +68,9 @@ function render({ flipped = [] } = {}) {
         'aria-label',
         `Row ${r + 1}, column ${c + 1}, ${board[r][c] ? 'on' : 'off'}`,
       );
-      if (r === cursor.r && c === cursor.c) cell.classList.add('cell--cursor');
+      if (keyboardMode && r === cursor.r && c === cursor.c) {
+        cell.classList.add('cell--cursor');
+      }
       if (flippedKeys.has(`${r}-${c}`)) cell.classList.add('cell--flip');
       row.append(cell);
     }
@@ -139,12 +142,14 @@ function start() {
   cursor = { r: 2, c: 2 };
   overlayEl.hidden = true;
   overlayOpen = false;
+  keyboardMode = false;
   render();
 }
 
 function newGame() {
+  const fromOverlay = overlayOpen;
   start();
-  boardEl.focus({ preventScroll: true });
+  if (fromOverlay) newGameEl.focus();
 }
 
 function isControl(target) {
@@ -163,8 +168,8 @@ boardEl.addEventListener('click', (event) => {
   const cell = event.target.closest('.cell');
   if (!cell) return;
 
+  keyboardMode = false;
   cursor = { r: Number(cell.dataset.row), c: Number(cell.dataset.col) };
-  boardEl.focus({ preventScroll: true });
   flip();
 });
 
@@ -174,6 +179,7 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' || event.key === ' ') {
     if (isControl(event.target) || overlayOpen) return;
     event.preventDefault();
+    keyboardMode = true;
     flip();
     if (!overlayOpen) boardEl.focus({ preventScroll: true });
     return;
@@ -182,6 +188,7 @@ window.addEventListener('keydown', (event) => {
   const delta = DELTAS[event.key];
   if (!delta || overlayOpen) return;
   event.preventDefault();
+  keyboardMode = true;
   cursor = {
     r: Math.max(0, Math.min(SIZE - 1, cursor.r + delta[0])),
     c: Math.max(0, Math.min(SIZE - 1, cursor.c + delta[1])),
