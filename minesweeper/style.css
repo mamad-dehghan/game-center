@@ -6,7 +6,7 @@
 
 .hud {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px 16px;
@@ -33,16 +33,16 @@ h1 {
 
 .stats {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   margin-left: auto;
 }
 
 .stat-box {
-  min-width: 62px;
+  min-width: 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6px 10px;
+  padding: 6px 8px;
   background: linear-gradient(180deg, #20242d, #181b22);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -183,7 +183,9 @@ h1 {
   outline-offset: 3px;
 }
 
-.cell--reveal { animation: cell-reveal 160ms ease-out; }
+.cell--reveal {
+  animation: cell-reveal 360ms ease-out var(--reveal-delay, 0ms) backwards;
+}
 .cell--boom { animation: mine-boom 360ms ease-out; }
 .cell--flag-pop { animation: flag-pop 160ms ease-out; }
 
@@ -292,7 +294,7 @@ h1 {
 }
 
 @keyframes cell-reveal {
-  from { opacity: 0.35; transform: scale(0.86); }
+  from { opacity: 0; transform: scale(0.65); }
   to { opacity: 1; transform: scale(1); }
 }
 
@@ -333,7 +335,7 @@ h1 {
 
 @media (max-width: 480px) {
   .game { padding: 20px 0 28px; }
-  .hud { gap: 10px; }
+  .hud { flex-wrap: wrap; gap: 10px; }
   .stats { width: 100%; margin-left: 0; }
   .stat-box { flex: 1; min-width: 0; padding: 6px 8px; }
   .status { margin: 10px 0 8px; }

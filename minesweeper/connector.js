@@ -24,6 +24,8 @@ const overlayTextEl = document.querySelector('#overlay-text');
 const restartOverlayEl = document.querySelector('#restart-overlay');
 
 const BEST_KEY = 'games.minesweeper.best';
+const RIPPLE_STEP_MS = 64;
+const RIPPLE_MAX_RINGS = 8;
 const DELTAS = {
   ArrowUp: [-1, 0],
   ArrowDown: [1, 0],
@@ -122,7 +124,7 @@ function cellLabel(cell, r, c) {
   return `${position}, hidden`;
 }
 
-function render({ revealed = [], flagged = [] } = {}) {
+function render({ revealed = [], flagged = [], origin = null } = {}) {
   const revealedKeys = new Set(revealed.map(([r, c]) => `${r}-${c}`));
   const flaggedKeys = new Set(flagged.map(([r, c]) => `${r}-${c}`));
   const rows = [];
@@ -154,9 +156,21 @@ function render({ revealed = [], flagged = [] } = {}) {
           }
         }
         if (revealedKeys.has(key)) {
-          cell.classList.add(
-            phase === 'lost' && data.mine ? 'cell--boom' : 'cell--reveal',
-          );
+          if (phase === 'lost' && data.mine) {
+            cell.classList.add('cell--boom');
+          } else {
+            cell.classList.add('cell--reveal');
+            if (origin) {
+              const ring = Math.min(
+                Math.max(Math.abs(r - origin[0]), Math.abs(c - origin[1])),
+                RIPPLE_MAX_RINGS,
+              );
+              cell.style.setProperty(
+                '--reveal-delay',
+                `${ring * RIPPLE_STEP_MS}ms`,
+              );
+            }
+          }
         }
       } else if (data.flagged) {
         cell.classList.add('cell--flag');
@@ -248,7 +262,7 @@ function revealAt(r, c) {
   if (isLost(board)) phase = 'lost';
   else if (isWon(board)) phase = 'won';
 
-  render({ revealed });
+  render({ revealed, origin: [r, c] });
   if (phase !== 'playing') finishGame();
 }
 
