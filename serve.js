@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, extname, resolve, sep } from 'node:path';
 
 const root = resolve(import.meta.dirname);
-const port = process.env.PORT ?? 3000;
+const port = process.env.PORT ?? 7000;
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
