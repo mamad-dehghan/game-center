@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wordle — Games</title>
   <link rel="stylesheet" href="/shared/base.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="game">
@@ -14,16 +14,31 @@
         <h1>Wordle</h1>
         <p class="hint">Guess the five-letter word in six tries.</p>
       </div>
+      <div class="stat-box">
+        <span class="stat-label" title="Fewest guesses to solve">Best</span>
+        <strong id="best" class="stat-value">—</strong>
+      </div>
     </header>
 
     <p id="status" class="status" role="status"></p>
 
-    <div
-      id="grid"
-      class="grid"
-      role="grid"
-      aria-label="Wordle guesses"
-    ></div>
+    <div class="grid-wrap">
+      <div
+        id="grid"
+        class="grid"
+        role="grid"
+        aria-label="Wordle guesses"
+      ></div>
+
+      <div id="overlay" class="overlay" hidden>
+        <div class="overlay-panel" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-text">
+          <p class="overlay-kicker">Wordle</p>
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-text"></p>
+          <button id="restart-overlay" class="btn btn--primary" type="button">New game</button>
+        </div>
+      </div>
+    </div>
 
     <div
       id="keyboard"
@@ -39,6 +54,6 @@
       Enter submits. Backspace deletes. Green is exact, yellow is misplaced.
     </p>
   </main>
-  <script type="module" src="connector.js"></script>
+  <script type="module" src="connector.js?v=2"></script>
 </body>
 </html>
