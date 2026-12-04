@@ -173,7 +173,7 @@ window.addEventListener('keydown', (event) => {
 
   const lower = event.key.toLowerCase();
   if (lower === 'x') {
-    if (isControl(event.target) || solved) return;
+    if (event.repeat || isControl(event.target) || solved) return;
     event.preventDefault();
     keyboardMode = true;
     apply('mark');
@@ -182,7 +182,7 @@ window.addEventListener('keydown', (event) => {
   }
 
   if (event.key === 'Enter' || event.key === ' ') {
-    if (isControl(event.target) || solved) return;
+    if (event.repeat || isControl(event.target) || solved) return;
     event.preventDefault();
     keyboardMode = true;
     apply('fill');

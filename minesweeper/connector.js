@@ -331,7 +331,7 @@ window.addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
 
   if (event.key.toLowerCase() === 'f') {
-    if (isControl(event.target) || overlayOpen) return;
+    if (event.repeat || isControl(event.target) || overlayOpen) return;
     event.preventDefault();
     keyboardMode = true;
     flagAt(cursor.r, cursor.c);
@@ -340,7 +340,7 @@ window.addEventListener('keydown', (event) => {
   }
 
   if (event.key === 'Enter' || event.key === ' ') {
-    if (isControl(event.target) || overlayOpen) return;
+    if (event.repeat || isControl(event.target) || overlayOpen) return;
     event.preventDefault();
     keyboardMode = true;
     revealAt(cursor.r, cursor.c);
