@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SIZE,
+  affectedCells,
   countLit,
   generatePuzzle,
   isSolved,
@@ -58,6 +59,18 @@ test('toggle is its own inverse and does not mutate the input', () => {
 test('toggle rejects out-of-bounds cells', () => {
   assert.throws(() => toggle(solvedBoard(), -1, 0), RangeError);
   assert.throws(() => toggle(solvedBoard(), 0, 5), RangeError);
+});
+
+test('affectedCells returns the in-bounds cross', () => {
+  assert.deepEqual(affectedCells(2, 2), [
+    [2, 2],
+    [1, 2],
+    [3, 2],
+    [2, 1],
+    [2, 3],
+  ]);
+  assert.equal(affectedCells(0, 0).length, 3);
+  assert.equal(affectedCells(0, 2).length, 4);
 });
 
 test('isSolved and countLit recognize lit cells', () => {

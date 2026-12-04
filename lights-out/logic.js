@@ -27,14 +27,17 @@ export function isSolved(board) {
   return board.every((row) => row.every((lit) => !lit));
 }
 
-export function toggle(board, r, c) {
+export function affectedCells(r, c) {
   if (!inBounds(r, c)) throw new RangeError(`Cell out of bounds: ${r},${c}`);
+  return CROSS.map(([dr, dc]) => [r + dr, c + dc]).filter(([rr, cc]) =>
+    inBounds(rr, cc),
+  );
+}
 
+export function toggle(board, r, c) {
   const next = board.map((row) => [...row]);
-  for (const [dr, dc] of CROSS) {
-    const rr = r + dr;
-    const cc = c + dc;
-    if (inBounds(rr, cc)) next[rr][cc] = !next[rr][cc];
+  for (const [rr, cc] of affectedCells(r, c)) {
+    next[rr][cc] = !next[rr][cc];
   }
   return next;
 }
