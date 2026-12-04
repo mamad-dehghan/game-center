@@ -11,8 +11,14 @@ import {
 
 const boardEl = document.querySelector('#board');
 const statusEl = document.querySelector('#status');
+const movesEl = document.querySelector('#moves');
+const bestEl = document.querySelector('#best');
 const newGameEl = document.querySelector('#new-game');
+const overlayEl = document.querySelector('#overlay');
+const overlayTextEl = document.querySelector('#overlay-text');
+const restartOverlayEl = document.querySelector('#restart-overlay');
 
+const BEST_KEY = 'games.15-puzzle.best';
 const KEYS = {
   ArrowUp: 'up',
   ArrowDown: 'down',
@@ -27,8 +33,37 @@ const SWIPE_MIN = 24;
 
 let board;
 let moves = 0;
+let best = loadBest();
 let solved = false;
+let overlayOpen = false;
 let dragStart = null;
+
+function loadBest() {
+  try {
+    const stored = Number(localStorage.getItem(BEST_KEY));
+    return Number.isFinite(stored) && stored > 0 ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveBest(value) {
+  try {
+    localStorage.setItem(BEST_KEY, String(value));
+  } catch {
+    // Storage can be blocked; the session still works.
+  }
+}
+
+function moveWord(count = moves) {
+  return count === 1 ? 'move' : 'moves';
+}
+
+function bump(el) {
+  el.classList.remove('stat--bump');
+  void el.offsetWidth;
+  el.classList.add('stat--bump');
+}
 
 function render({ dr = 0, dc = 0, changed = [] } = {}) {
   const changedKeys = new Set(changed.map(([r, c]) => `${r}-${c}`));
@@ -74,12 +109,33 @@ function render({ dr = 0, dc = 0, changed = [] } = {}) {
 
   boardEl.replaceChildren(...rows);
   boardEl.classList.toggle('board--solved', solved);
+  movesEl.textContent = String(moves);
+  bestEl.textContent = best === null ? '—' : String(best);
   statusEl.classList.toggle('status--solved', solved);
-  statusEl.textContent = solved ? `Solved in ${moves} moves!` : `Moves: ${moves}`;
+  statusEl.textContent = solved
+    ? `Solved in ${moves} ${moveWord()}!`
+    : '';
+}
+
+function finishGame() {
+  const improved = best === null || moves < best;
+  if (improved) {
+    best = moves;
+    saveBest(best);
+    bump(bestEl);
+  }
+
+  bestEl.textContent = best === null ? '—' : String(best);
+  overlayTextEl.textContent = `Solved in ${moves} ${moveWord()}.${
+    improved ? ' New best!' : ''
+  }`;
+  overlayEl.hidden = false;
+  overlayOpen = true;
+  restartOverlayEl.focus();
 }
 
 function applyMove(next) {
-  if (solved || next === board) return false;
+  if (solved || overlayOpen || next === board) return false;
 
   const oldGap = emptyCell(board);
   const newGap = emptyCell(next);
@@ -102,16 +158,15 @@ function applyMove(next) {
   moves += distance;
   solved = isSolved(board);
   render({ dr, dc, changed });
+  if (solved) finishGame();
   return true;
 }
 
 function moveGap(direction) {
-  if (solved) return;
   applyMove(moveBlank(board, direction));
 }
 
 function tapTile(r, c) {
-  if (solved) return;
   applyMove(slideTo(board, r, c));
 }
 
@@ -119,12 +174,20 @@ function start() {
   board = shuffle();
   moves = 0;
   solved = false;
+  overlayOpen = false;
+  overlayEl.hidden = true;
   dragStart = null;
   render();
 }
 
+function newGame() {
+  const fromOverlay = overlayOpen;
+  start();
+  if (fromOverlay) newGameEl.focus();
+}
+
 boardEl.addEventListener('pointerdown', (event) => {
-  if (solved) return;
+  if (solved || overlayOpen) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   event.preventDefault();
 
@@ -164,13 +227,14 @@ window.addEventListener('pointercancel', () => {
 window.addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const direction = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
-  if (!direction || solved) return;
+  if (!direction || solved || overlayOpen) return;
 
   event.preventDefault();
   moveGap(direction);
   boardEl.focus({ preventScroll: true });
 });
 
-newGameEl.addEventListener('click', start);
+newGameEl.addEventListener('click', newGame);
+restartOverlayEl.addEventListener('click', newGame);
 
 start();

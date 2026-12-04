@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>15-Puzzle — Games</title>
   <link rel="stylesheet" href="/shared/base.css">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main class="game">
@@ -14,27 +14,48 @@
         <h1>15-Puzzle</h1>
         <p class="hint">Slide the tiles into order, 1 to 15.</p>
       </div>
+      <div class="stats">
+        <div class="stat-box">
+          <span class="stat-label">Moves</span>
+          <strong id="moves" class="stat-value">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label" title="Fewest moves to solve">Best</span>
+          <strong id="best" class="stat-value">—</strong>
+        </div>
+      </div>
     </header>
 
     <p id="status" class="status" role="status"></p>
 
-    <div
-      id="board"
-      class="board"
-      role="grid"
-      aria-label="15-puzzle board"
-      tabindex="0"
-    ></div>
+    <div class="board-wrap">
+      <div
+        id="board"
+        class="board"
+        role="grid"
+        aria-label="15-puzzle board. Use arrow keys or WASD to move the gap."
+        tabindex="0"
+      ></div>
+
+      <div id="overlay" class="overlay" hidden>
+        <div class="overlay-panel" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-text">
+          <p class="overlay-kicker">15-Puzzle</p>
+          <h2 id="overlay-title">Puzzle solved!</h2>
+          <p id="overlay-text"></p>
+          <button id="restart-overlay" class="btn btn--primary" type="button">New game</button>
+        </div>
+      </div>
+    </div>
 
     <div class="actions">
       <button id="new-game" class="btn" type="button">New game</button>
       <a class="back" href="/">All games</a>
     </div>
     <p class="hint hint--bottom">
-      Swipe or use arrows/WASD. Click any tile in line with the gap to slide
-      the whole run.
+      <span class="desktop-hint">Swipe or use arrows/WASD. Click any tile in line with the gap to slide the run.</span>
+      <span class="touch-hint">Swipe, or tap a tile in line with the gap.</span>
     </p>
   </main>
-  <script type="module" src="connector.js?v=2"></script>
+  <script type="module" src="connector.js?v=3"></script>
 </body>
 </html>
