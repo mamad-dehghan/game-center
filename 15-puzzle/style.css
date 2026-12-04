@@ -1,0 +1,95 @@
+/* Plain playable layout — polish comes after manual approval. */
+.game {
+  width: min(100% - 32px, 440px);
+  margin: 0 auto;
+  padding: 24px 0 28px;
+}
+
+.hud { display: flex; align-items: flex-start; justify-content: space-between; }
+
+h1 { font-size: 1.75rem; }
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.status--solved {
+  color: #8fe3a5;
+  font-weight: 600;
+}
+
+.board {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  aspect-ratio: 1;
+  background: var(--border);
+  border-radius: 12px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board:focus,
+.board:focus-visible { outline: none; }
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  font-size: clamp(1.1rem, 5.5vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile--number {
+  background: var(--surface);
+  border: 1px solid #333a46;
+  color: var(--text);
+}
+
+.tile--movable { cursor: pointer; }
+.tile--number:hover { background: #232833; }
+
+.tile--empty {
+  background: #171b22;
+  box-shadow: inset 0 2px 8px hsl(0 0% 0% / 0.35);
+}
+
+.board--solved { box-shadow: 0 0 0 1px #3d7a54, 0 0 30px hsl(145 50% 45% / 0.18); }
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.back {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.hint--bottom { margin-top: 12px; }

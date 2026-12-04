@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15-Puzzle — Games</title>
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="hud">
+      <div>
+        <h1>15-Puzzle</h1>
+        <p class="hint">Slide the tiles into order, 1 to 15.</p>
+      </div>
+    </header>
+
+    <p id="status" class="status" role="status"></p>
+
+    <div
+      id="board"
+      class="board"
+      role="grid"
+      aria-label="15-puzzle board"
+      tabindex="0"
+    ></div>
+
+    <div class="actions">
+      <button id="new-game" class="btn" type="button">New game</button>
+      <a class="back" href="/">All games</a>
+    </div>
+    <p class="hint hint--bottom">Click a tile next to the gap. Arrows or WASD move the gap.</p>
+  </main>
+  <script type="module" src="connector.js"></script>
+</body>
+</html>
