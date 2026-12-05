@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game of Life — Games</title>
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="hud">
+      <div>
+        <h1>Game of Life</h1>
+        <p class="hint">Draw cells, then run Conway’s rules.</p>
+      </div>
+    </header>
+
+    <p id="status" class="status"></p>
+
+    <div
+      id="board"
+      class="board"
+      role="grid"
+      aria-label="Game of Life board"
+      tabindex="0"
+    ></div>
+
+    <div class="controls">
+      <button id="run" class="btn" type="button" aria-pressed="false">Run</button>
+      <button id="step" class="btn" type="button">Step</button>
+      <button id="random" class="btn" type="button">Random</button>
+      <button id="clear" class="btn" type="button">Clear</button>
+      <a class="back" href="/">All games</a>
+    </div>
+
+    <p class="hint hint--bottom">
+      Click cells to draw. Space play/pause; arrows + Enter also edit.
+    </p>
+  </main>
+  <script type="module" src="connector.js"></script>
+</body>
+</html>
