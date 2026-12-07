@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snake — Games</title>
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="hud">
+      <div>
+        <h1>Snake</h1>
+        <p class="hint">Eat, grow, and don’t crash.</p>
+      </div>
+    </header>
+
+    <p id="status" class="status"></p>
+
+    <div class="canvas-wrap">
+      <canvas
+        id="board"
+        width="400"
+        height="400"
+        tabindex="0"
+        aria-label="Snake board"
+      ></canvas>
+    </div>
+
+    <div class="actions">
+      <button id="new-game" class="btn" type="button">New game</button>
+      <button id="pause" class="btn" type="button">Start</button>
+      <a class="back" href="/">All games</a>
+    </div>
+    <p class="hint hint--bottom">
+      Swipe or use arrows/WASD. Space pauses.
+    </p>
+  </main>
+  <script type="module" src="connector.js"></script>
+</body>
+</html>

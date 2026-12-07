@@ -1,0 +1,66 @@
+/* Plain playable layout — polish comes after manual approval. */
+.game {
+  width: min(100% - 24px, 460px);
+  margin: 0 auto;
+  padding: 20px 0 28px;
+}
+
+.hud { display: flex; align-items: flex-start; }
+
+h1 { font-size: 1.75rem; }
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+
+.hint--bottom {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 12px 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.canvas-wrap {
+  width: min(100%, 400px);
+  margin: 0 auto;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #0f1115;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  touch-action: none;
+  cursor: pointer;
+}
+
+canvas:focus { outline: none; }
+
+canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.actions .back {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
