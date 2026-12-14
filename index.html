@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Games</title>
-  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="shared/base.css">
 </head>
 <body>
   <main class="dashboard">
@@ -32,7 +32,7 @@
     for (const g of games) {
       const card = document.createElement(g.live ? 'a' : 'div');
       card.className = 'card' + (g.live ? '' : ' soon');
-      if (g.live) card.href = `/${g.slug}/`;
+      if (g.live) card.href = `${g.slug}/`;
       card.innerHTML = `<h2>${g.name}</h2><p>${g.desc}</p><span class="badge">${g.live ? 'Play ▸' : 'Soon'}</span>`;
       const li = document.createElement('li');
       li.append(card);
